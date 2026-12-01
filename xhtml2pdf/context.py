@@ -153,7 +153,7 @@ def _file_digest(name: str | None) -> str | None:
         return None
     try:
         with open(name, "rb") as handle:
-            return hashlib.md5(handle.read()).hexdigest()
+            return hashlib.md5(handle.read(), usedforsecurity=False).hexdigest()
     except OSError:
         return None
 
@@ -176,7 +176,7 @@ def registerTTFont(fullFontName: str, file, data: bytes | None = None) -> str:
         name = file.getNamedFile()
         digest = _file_digest(name)
     else:
-        digest = hashlib.md5(data).hexdigest()
+        digest = hashlib.md5(data, usedforsecurity=False).hexdigest()
     registered = pdfmetrics.getRegisteredFontNames()
     if fullFontName in registered:
         previous = _embedded_font_source.get(fullFontName)
