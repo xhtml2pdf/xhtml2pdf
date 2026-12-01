@@ -749,7 +749,9 @@ class PmlImageReader:  # TODO We need a factory here, returning either a class f
                             # the callback in a WeakMethod, which rejects
                             # builtin methods
                             register_reset(type(self)._clear_cache)
-                        cache_key = md5(data.encode("utf8")).digest()
+                        cache_key = md5(
+                            data.encode("utf8"), usedforsecurity=False
+                        ).digest()
                         data = self._cache.setdefault(cache_key, data)
                     self.fp = StringIO(data)
                 elif (
@@ -945,7 +947,7 @@ class PmlImageReader:  # TODO We need a factory here, returning either a class f
         if isinstance(self.fileName, BytesIO):
             data = self.fileName.getvalue()
             if data:
-                return f"PmlImageObject_{md5(data).hexdigest()}"
+                return f"PmlImageObject_{md5(data, usedforsecurity=False).hexdigest()}"
             return f"PmlImageObject_{id(self)}"
         if isinstance(self.fileName, PmlImage | Image):
             return f"PmlImageObject_{id(self)}"
