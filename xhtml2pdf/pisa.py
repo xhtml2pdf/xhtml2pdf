@@ -200,7 +200,7 @@ def execute():
     try:
         opts, args = getopt.getopt(
             sys.argv[1:],
-            "dhqstwcxb",
+            "dhqst:wc:xb:",
             [
                 "quiet",
                 "help",
@@ -269,7 +269,7 @@ def execute():
             print(__version__)
             sys.exit(0)
 
-        elif o in ("--copyright"):
+        elif o == "--copyright":
             print(COPYRIGHT)
             sys.exit(0)
 
