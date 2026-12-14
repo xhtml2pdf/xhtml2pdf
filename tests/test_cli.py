@@ -131,6 +131,32 @@ class CommandTest(TestCase):
         self.assertEqual(0, code)
         self.assertTrue(dest.is_file())
 
+    def test_short_css_option_is_applied(self) -> None:
+        css = Path(self.tmp.name) / "extra.css"
+        css.write_text("h1 { color: #ff0000; }", encoding="utf-8")
+        dest = Path(self.tmp.name) / "out.pdf"
+
+        code, out = run_cli("-q", "-c", str(css), str(self.src), str(dest))
+        self.assertEqual(0, code)
+        self.assertTrue(dest.is_file())
+        self.assertNotIn("Copyright", out)
+
+    def test_copyright_option_prints_license(self) -> None:
+        code, out = run_cli("--copyright")
+        self.assertEqual(0, code)
+        self.assertIn("Apache License", out)
+
+    def test_short_css_option_requires_argument(self) -> None:
+        code, _ = run_cli("-c")
+        self.assertEqual(2, code)
+
+    def test_short_format_option_accepts_argument(self) -> None:
+        dest = Path(self.tmp.name) / "out.pdf"
+
+        code, _ = run_cli("-q", "-t", "pdf", str(self.src), str(dest))
+        self.assertEqual(0, code)
+        self.assertTrue(dest.is_file())
+
     def test_relative_images_resolve_against_the_source(self) -> None:
         src = Path(self.tmp.name) / "with-image.html"
         src.write_text(
@@ -222,6 +248,17 @@ class RunAsAModuleTest(TestCase):
         self.assertIn(
             "hello", PdfReader(io.BytesIO(result.stdout)).pages[0].extract_text()
         )
+
+    def test_short_base_option_with_stdin(self) -> None:
+        result = subprocess.run(
+            [sys.executable, "-m", "xhtml2pdf", "-q", "-b", self.tmp.name, "-", "-"],
+            input=HTML.encode(),
+            capture_output=True,
+            check=False,
+        )
+
+        self.assertEqual(0, result.returncode, result.stderr.decode())
+        self.assertTrue(result.stdout.startswith(b"%PDF-"))
 
 
 class StartViewerTest(TestCase):
