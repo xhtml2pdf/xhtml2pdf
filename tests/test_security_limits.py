@@ -473,6 +473,11 @@ class RenderBudgetTest(LocalServerMixin, TestCase):
         # and a document inside the limit still renders
         self.render(html, max_depth=100)
 
+    def test_deep_nesting_without_a_limit_converts(self) -> None:
+        # The walk managed 600 levels; taking the tree apart after it, with
+        # two calls a level, raised RecursionError.
+        self.render("<div>" * 600 + "deep" + "</div>" * 600)
+
     def test_every_budget_limit_is_off_by_default(self) -> None:
         policy = ResourceAccessPolicy()
         for name in (
