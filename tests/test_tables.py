@@ -887,6 +887,35 @@ def drawn_tables(html: str) -> list[DrawnTable]:
     return seen
 
 
+class NoLengthTestCase(TestCase):
+    """A size that is no length leaves the table as it is without one."""
+
+    VALUES = ("max-content", "min-content", "fit-content", "wide", "-5pt")
+
+    @staticmethod
+    def drawn(table: str = "", cell: str = "") -> DrawnTable:
+        (found,) = drawn_tables(
+            f"<table {table}><tr><td {cell}>one</td><td>two</td></tr></table>"
+        )
+        return found
+
+    def test_the_property(self) -> None:
+        plain = self.drawn()
+        for value in self.VALUES:
+            for name in ("width", "height"):
+                style = f"style='{name}: {value}'"
+                with self.subTest(style):
+                    self.assertEqual(plain, self.drawn(table=style))
+                    self.assertEqual(plain, self.drawn(cell=style))
+
+    def test_the_attribute(self) -> None:
+        self.assertEqual(self.drawn(), self.drawn(table="width='*'"))
+        self.assertEqual(self.drawn(), self.drawn(cell="width='*'"))
+
+    def test_zero_is_a_length(self) -> None:
+        self.assertEqual(0.0, tables._width("0"))
+
+
 class TableShrinkToFitTestCase(TestCase):
     """
     An auto margin on a table with no width of its own makes it as wide as

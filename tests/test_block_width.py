@@ -39,6 +39,15 @@ class BlockWidthTest(TestCase):
         found = box(f"<p style='width: 200pt'>{TEXT}</p>")
         self.assertAlmostEqual(200, found._inner)
 
+    def test_no_length_is_no_width(self) -> None:
+        for value in ("max-content", "fit-content", "wide", "-5pt"):
+            with self.subTest(value):
+                found = box(
+                    f"<div style='width: {value}; border: 2pt solid'>"
+                    f"<p>{TEXT}</p><p>{TEXT}</p></div>"
+                )
+                self.assertAlmostEqual(AVAIL - 4, found._inner)
+
     def test_the_width_is_the_content_box(self) -> None:
         found = box(
             f"<div style='width: 200pt; padding: 10pt; border: 2pt solid'>{TEXT}</div>"

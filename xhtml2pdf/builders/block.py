@@ -588,7 +588,7 @@ def declared_height(c) -> float:
 
 
 def declared_width(c) -> BlockWidth | None:
-    """The element's own CSS width, or None for none or auto."""
+    """The element's own CSS width, or None for none, auto or no length."""
     value = c.cssAttr.get("width")
     if value is None:
         return None
@@ -600,7 +600,11 @@ def declared_width(c) -> BlockWidth | None:
         if text.endswith("%"):
             percent = max(float(text[:-1]), 0.0)
         else:
-            length = max(getSize(text, c.frag.fontSize), 0.0)
+            # max-content and the like are no length, and 0 broke the line
+            # after every word.
+            length = getSize(text, c.frag.fontSize, default=-1.0)
+            if length < 0:
+                return None
     except Exception:
         return None
     margins = []

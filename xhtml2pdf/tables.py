@@ -45,14 +45,16 @@ def _width(value: str | float | None = None) -> str | float | None:
     if value is None:
         return None
     value = str(value)
-    return value if value.endswith("%") else getSize(value)
+    if value.endswith("%"):
+        return value
+    # max-content, or anything else that is no length, is no width: as 0 it
+    # drew every column on top of the first. Nor is a negative one.
+    size = getSize(value, default=-1.0)
+    return None if size < 0 else size
 
 
 def _height(value: str | float | None = None) -> str | float | None:
-    if value is None:
-        return None
-    value = str(value)
-    return value if value.endswith("%") else getSize(value)
+    return _width(value)
 
 
 def _mirror_columns(tdata, data, maxcols: int) -> None:
