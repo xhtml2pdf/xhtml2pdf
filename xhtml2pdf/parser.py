@@ -1900,6 +1900,23 @@ def _check_depth(document, limit: int | None) -> None:
         )
 
 
+def _unlink(document) -> None:
+    """
+    document.unlink(), children before their parent.
+
+    minidom's own recurses twice for every level of nesting, and gave up on
+    documents the walk above had already laid out.
+    """
+    nodes = []
+    stack = [document]
+    while stack:
+        node = stack.pop()
+        nodes.append(node)
+        stack.extend(node.childNodes)
+    for node in reversed(nodes):
+        node.unlink()
+
+
 def pisaParser(
     src,
     context,
@@ -1981,7 +1998,7 @@ def pisaParser(
     context.node = None
     context.cssAttrCache.clear()
     context.cssPseudoCache.clear()
-    document.unlink()
+    _unlink(document)
     return context
 
 
