@@ -1436,6 +1436,21 @@ class BorderRadiusCascadeTest(TestCase):
         self.assertEqual([((0, 0),) * 4, ((4, 4),) * 4], radii)
 
 
+class InheritFromCachedStylesTest(TestCase):
+    def test_the_parent_took_its_styles_from_the_cache(self) -> None:
+        # The second <p> has the styles the first one left in the cache. A
+        # lookup on it raised AttributeError: it had no cssElement.
+        story = pisaStory(
+            "<div style='color: red'><p>a</p>"
+            "<p><b style='color: inherit'>b</b></p></div>"
+        ).story
+        frags = [f for p in story for f in getattr(p, "frags", []) if f.text]
+        self.assertEqual(
+            [("a", Color(1, 0, 0)), ("b", Color(1, 0, 0))],
+            [(f.text, f.textColor) for f in frags],
+        )
+
+
 class PageMarginWithFrameTest(TestCase):
     """
     A margin on @page and a content @frame (#303, #765): the frame is where
