@@ -823,13 +823,15 @@ def _warnInvalidVar(c, declared: str, value, reason: str) -> None:
 
 def CSSCollect(node, c):
     if c.css:
+        # Also for an element whose styles come from the cache: a child with
+        # "inherit" looks the property up on it.
+        node.cssElement = cssDOMElementInterface.CSSDOMElementInterface(node)
         key = getCSSAttrCacheKey(node, c.cssPositionalTags, c.cssAttributeNames)
         cached = c.cssAttrCache.get(key)
         if cached is not None:
             node.cssAttrs = resolveRootEm(cached, c)
             return node.cssAttrs
 
-        node.cssElement = cssDOMElementInterface.CSSDOMElementInterface(node)
         node.cssAttrs = CSSAttrs()
         collectCSSAttrs(node, c.cssCascade, PROPERTY_NAMES)
         resolvePendingValues(node, node.cssAttrs, c)
