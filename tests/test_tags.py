@@ -22,6 +22,17 @@ from xhtml2pdf.xhtml2pdf_reportlab import PmlTableOfContents, tocNotifyKind
 
 
 class PisaTagTestCase(TestCase):
+    def test_alphabetic_list_labels_after_z(self) -> None:
+        cases = ((26, "Z"), (27, "AA"), (28, "AB"), (52, "AZ"), (53, "BA"), (703, "AAA"))
+        for start, expected in cases:
+            for style, label in (("A", expected), ("a", expected.lower())):
+                with self.subTest(start=start, style=style):
+                    output = io.BytesIO()
+                    html = f'<ol type="{style}" start="{start}"><li>item</li></ol>'
+                    pisa.CreatePDF(html, dest=output)
+                    text = PdfReader(output).pages[0].extract_text()
+                    self.assertIn(f"{label}. item", text)
+
     def test_pisa_tag_will_set_attrs_on_init(self) -> None:
         dom = minidom.parseString("<unit>test</unit>")
         element = dom.getElementsByTagName("unit")[0]
