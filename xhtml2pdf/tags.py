@@ -17,7 +17,6 @@ import copy
 import json
 import logging
 import re
-import string
 import warnings
 from typing import TYPE_CHECKING, ClassVar
 from xml.dom import Node
@@ -68,7 +67,7 @@ from xhtml2pdf.util import (
     getKeepInFrameMode,
     getSize,
 )
-from xhtml2pdf.w3c.generated_content import greek_alphabet, int_to_roman
+from xhtml2pdf.w3c.generated_content import format_counter, greek_alphabet, int_to_roman
 from xhtml2pdf.xhtml2pdf_reportlab import (
     PageNumberReset,
     PdfInsertPage,
@@ -277,15 +276,7 @@ def listLowerRoman(c: pisaContext) -> str:
 
 def listUpperAlpha(c: pisaContext) -> str:
     c.listCounter += 1
-    index: int = c.listCounter - 1
-    try:
-        alpha: str = string.ascii_uppercase[index]
-    except IndexError:
-        # needs to start over and double the character
-        # this will probably fail for anything past the 2nd time
-        alpha = string.ascii_uppercase[index - 26]
-        alpha *= 2
-    return f"{alpha}."
+    return f"{format_counter(c.listCounter, 'upper-alpha')}."
 
 
 def listLowerAlpha(c: pisaContext) -> str:
