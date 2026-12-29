@@ -678,6 +678,31 @@ class RowGroupTestCase(TestCase):
         self.assertNotEqual("", data[2][0])
         self.assertEqual(2, len(data[2]))
 
+    def test_staggered_rowspans_leave_the_last_column_free(self) -> None:
+        data, commands = self.table_commands(
+            '<table><tr><td>A</td><td rowspan="3">Central</td><td>125</td></tr>'
+            '<tr><td rowspan="2">B</td><td>370</td></tr>'
+            '<tr><td style="background-color: orange">985</td></tr></table>'
+        )
+        # The middle column was occupied first, then the one to its left.
+        self.assertEqual(["", ""], data[2][:2])
+        self.assertNotEqual("", data[2][2])
+        self.assertEqual(
+            [((2, 2), (2, 2))], [c[1:3] for c in commands if c[0] == "BACKGROUND"]
+        )
+
+    def test_colspan_to_the_left_of_a_rowspan(self) -> None:
+        data, commands = self.table_commands(
+            '<table><tr><td>a</td><td>b</td><td rowspan="2">c</td><td>d</td></tr>'
+            '<tr><td colspan="2">ab</td>'
+            '<td style="background-color: orange">last</td></tr></table>'
+        )
+        self.assertEqual(
+            [((3, 1), (3, 1))], [c[1:3] for c in commands if c[0] == "BACKGROUND"]
+        )
+        self.assertEqual(["", ""], data[1][1:3])
+        self.assertNotEqual("", data[1][3])
+
 
 class CellKeepInFrameModeTestCase(TestCase):
     """-pdf-keep-in-frame-mode is the cell's own, whatever it holds (#220)."""
