@@ -136,10 +136,9 @@ class TableData:
 
     def get_data(self):
         data = self.data
-        for x, y in self.span:
-            # Loop through all the spans that are inside the boundaries of our
-            # tables. If the y-coordinate is valid, we insert an empty cell.
-            # As for the x coordinate, we somehow don't care.
+        # Insert placeholders from left to right in each row. A later span
+        # can start to the left of an earlier one, shifting its placeholder.
+        for x, y in sorted(self.span):
             if y < len(data):
                 data[y].insert(x, "")
         return data
@@ -511,13 +510,10 @@ class pisaTagTD(pisaTag):
         rspan = attrs.rowspan
 
         row = tdata.row
+        occupied = {x for x, y in tdata.span if y == row}
+        while tdata.col in occupied:
+            tdata.col += 1
         col = tdata.col
-        while True:
-            for x, y in tdata.span:
-                if x == col and y == row:
-                    col += 1
-                    tdata.col += 1
-            break
 
         begin = (col, row)
         end = (col, row)
